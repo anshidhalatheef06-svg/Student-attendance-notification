@@ -1,0 +1,308 @@
+{
+  "name": "Student attendance notification",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Student Attendance Form",
+        "formDescription": "Enter student attendance details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "student id",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Student name"
+            },
+            {
+              "fieldLabel": "attendane date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "attendance status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Present"
+                  },
+                  {
+                    "option": "Absent"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "student email",
+              "fieldType": "email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -624,
+        64
+      ],
+      "id": "aa29927a-347b-4e87-bf5a-18f0d3559e8a",
+      "name": "On form submission",
+      "webhookId": "61055302-d623-4814-947d-6261ab038d83"
+    },
+    {
+      "parameters": {
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "bd821a18-990c-4a13-87bb-56998103ba9c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "46bc249e-b49f-4ceb-bd6e-228c2eec2bf3",
+              "leftValue": "={{ $json['attendance status'] }}",
+              "rightValue": "Present",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        144,
+        -16
+      ],
+      "id": "0f9602fd-a8f7-4685-9f08-9f409d336ae5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1EM9QMinUjgFfgiJi3nQEAZS71beM6EPU6NhM0d0wRcw",
+          "mode": "list",
+          "cachedResultName": "Student attendance sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EM9QMinUjgFfgiJi3nQEAZS71beM6EPU6NhM0d0wRcw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EM9QMinUjgFfgiJi3nQEAZS71beM6EPU6NhM0d0wRcw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student id": "={{ $json['student id'] }}",
+            "Student name": "={{ $json['Student name'] }}",
+            "attendane date": "={{ $json['attendane date'] }}",
+            "attendance status": "={{ $json['attendance status'] }}",
+            "student email": "={{ $json['student email'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student id",
+              "displayName": "student id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student name",
+              "displayName": "Student name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendane date",
+              "displayName": "attendane date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendance status",
+              "displayName": "attendance status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student email",
+              "displayName": "student email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "b715a50d-8d77-45ef-a2e8-43e694ca5b8b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nXKmrZNKaT5gp7ap",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['student email'] }}",
+        "subject": "Student attendance",
+        "message": "Dear Student, your attendance is marked as present ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -96
+      ],
+      "id": "a626451f-bc18-46f7-98cf-d0d6697266f1",
+      "name": "Send a message",
+      "webhookId": "059e34b9-da78-42dc-aea9-7f9287ef4aae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hQUDzq1C0d9FYkBX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json['student email'] }}",
+        "subject": "Student attendance",
+        "message": "Dear Student, your attendance is marked as absent.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        80
+      ],
+      "id": "b4a3dbd9-eac0-49df-8568-6d963c0daeee",
+      "name": "Send a message1",
+      "webhookId": "30fa98e8-bd3c-460b-97a4-9b0590dd299b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hQUDzq1C0d9FYkBX",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "65654434-c5c8-4273-af4f-05f43741048f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0214fae5813cace1d8df082c3ee99eb021588729672dec7efb59952fecf7cd6b"
+  },
+  "nodeGroups": [],
+  "id": "Til5XeO9Ltq1AgnN",
+  "tags": []
+}
